@@ -113,11 +113,35 @@
       text-align: right;
     }
 
+    .header-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .reset-btn {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+      user-select: none;
+    }
+
+    .reset-btn:active {
+      color: var(--danger-color);
+      border-color: var(--danger-color);
+      background: var(--danger-light);
+    }
+
     /* =========================================================
        主内容区
        ========================================================= */
     .main-content {
-      padding: calc(110px + var(--safe-top)) 16px calc(40px + var(--safe-bottom));
+      padding: calc(140px + var(--safe-top)) 16px calc(40px + var(--safe-bottom));
       max-width: 720px;
       margin: 0 auto;
     }
@@ -427,7 +451,7 @@
        ========================================================= */
     .toast {
       position: fixed;
-      top: calc(70px + var(--safe-top));
+      top: calc(100px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
       background: rgba(74, 74, 74, 0.9);
@@ -440,11 +464,29 @@
       transition: opacity 0.25s, transform 0.25s;
       z-index: 300;
       white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-undo {
+      color: var(--primary-light);
+      font-weight: 600;
+      cursor: pointer;
+      border-left: 1px solid rgba(255, 255, 255, 0.3);
+      padding-left: 10px;
+      margin-left: 2px;
+      transition: color 0.2s;
+    }
+
+    .toast-undo:active {
+      color: #fff;
     }
 
     /* =========================================================
@@ -462,7 +504,7 @@
        ========================================================= */
     @media (min-width: 768px) {
       .main-content {
-        padding-top: calc(120px + var(--safe-top));
+        padding-top: calc(150px + var(--safe-top));
       }
 
       .header-title {
@@ -494,6 +536,9 @@
         <div class="progress-bar" id="globalProgressBar"></div>
       </div>
       <div class="progress-text" id="globalProgressText">0/0</div>
+    </div>
+    <div class="header-actions">
+      <button class="reset-btn" id="resetBtn" type="button">重置清单</button>
     </div>
   </header>
 
@@ -533,7 +578,7 @@
         id: 'documents',
         name: '证件与资料',
         icon: '📁',
-        items: ['录取通知书', '高考准考证', '身份证原件+复印件', '户口本复印件', '一寸/二寸证件照（白底+蓝底，纸质+电子版）', '银行卡', '少量现金', '团员/党员档案+团组织关系证明', '贫困证明/助学金材料', '医保卡', '证件收纳袋']
+        items: ['录取通知书', '身份证原件+复印件', '户口本复印件', '一寸/二寸证件照（白底+蓝底，纸质+电子版）', '银行卡', '少量现金', '团员/党员档案+团组织关系证明', '贫困证明/助学金材料', '医保卡', '证件收纳袋']
       },
       {
         id: 'bedding',
@@ -598,6 +643,9 @@
     };
 
     let currentAddCategoryId = null;
+
+    // 删除撤销状态：保存最近删除的物品及其原位置
+    let lastDeleted = null;
 
     /* =========================================================
        本地存储读写
@@ -818,6 +866,9 @@
       document.getElementById('addModal').addEventListener('click', e => {
         if (e.target.id === 'addModal') closeModal();
       });
+
+      // 重置按钮
+      document.getElementById('resetBtn').addEventListener('click', resetList);
     }
 
     function handleMainClick(e) {
@@ -936,18 +987,61 @@
     function deleteItem(categoryId, itemId) {
       const cat = appState.categories.find(c => c.id === categoryId);
       if (!cat) return;
-      const item = cat.items.find(i => i.id === itemId);
-      if (!item) return;
+      const itemIndex = cat.items.findIndex(i => i.id === itemId);
+      if (itemIndex === -1) return;
+      const item = cat.items[itemIndex];
 
       // 轻量确认
       if (!confirm(`确定删除「${item.text}」吗？`)) return;
 
-      cat.items = cat.items.filter(i => i.id !== itemId);
+      // 记录删除信息，用于撤销
+      lastDeleted = {
+        categoryId: categoryId,
+        index: itemIndex,
+        item: { id: item.id, text: item.text, checked: item.checked }
+      };
+
+      cat.items.splice(itemIndex, 1);
       saveData();
 
       renderCategories();
       renderHeader();
-      showToast('已删除');
+      showToast('已删除', true);
+    }
+
+    function restoreDeletedItem() {
+      if (!lastDeleted) return;
+      const cat = appState.categories.find(c => c.id === lastDeleted.categoryId);
+      if (!cat) return;
+
+      // 恢复回原位置
+      cat.items.splice(lastDeleted.index, 0, lastDeleted.item);
+      lastDeleted = null;
+      saveData();
+
+      renderCategories();
+      renderHeader();
+      showToast('已撤销删除');
+    }
+
+    function resetList() {
+      if (!confirm('确定重置清单吗？\n\n这将清空所有勾选进度、恢复默认物品，并清除自定义添加的物品。')) return;
+
+      // 清除本地存储中的清单数据
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        console.warn('清除本地数据失败', e);
+      }
+
+      // 重新生成默认状态
+      lastDeleted = null;
+      appState.categories = buildDefaultState();
+      saveData();
+
+      renderCategories();
+      renderHeader();
+      showToast('清单已重置');
     }
 
     /* =========================================================
@@ -955,14 +1049,26 @@
        ========================================================= */
 
     let toastTimer = null;
-    function showToast(message) {
+    function showToast(message, showUndo) {
       const toast = document.getElementById('toast');
-      toast.textContent = message;
+      toast.innerHTML = escapeHtml(message);
+
+      if (showUndo && lastDeleted) {
+        const undoEl = document.createElement('span');
+        undoEl.className = 'toast-undo';
+        undoEl.textContent = '撤销';
+        undoEl.addEventListener('click', e => {
+          e.stopPropagation();
+          restoreDeletedItem();
+        });
+        toast.appendChild(undoEl);
+      }
+
       toast.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove('show');
-      }, 1800);
+      }, 3500);
     }
 
     /* =========================================================
@@ -993,11 +1099,12 @@
        · 点击分类标题可折叠/展开该分类；
        · 点击每个分类底部的「添加物品」可新增自定义物品；
        · 点击物品右侧的垃圾桶图标可删除该物品（所有物品，包括默认预设，均可删除）；
-       · 删除前会有轻量确认，避免误触。
+       · 删除前会有轻量确认，删除后顶部提示条会出现「撤销」按钮，可一键恢复；
+       · 点击顶部「重置清单」可将所有进度和自定义物品清空，恢复到初始默认清单。
     3. 数据存储：
-       所有勾选状态、自定义物品、删除记录、标题均保存在浏览器 localStorage 中，
+       所有勾选状态、自定义物品、删除记录均保存在浏览器 localStorage 中，
        关闭页面或浏览器后再次打开仍会保留。
-       如需清空数据，可在浏览器设置中清除本网站的本地存储。
+       如需清空数据，可点击顶部「重置清单」按钮，或在浏览器设置中清除本网站本地存储。
     4. 如何分享：
        直接发送本 HTML 文件即可，接收方保存后打开即可使用，数据各自独立保存。
 
@@ -1029,8 +1136,8 @@
       直接在上方 defaultCategories 数组末尾追加新的分类对象即可，
       应用会自动合并旧数据中的勾选状态与自定义物品。
 
-    · 删除回滚（Undo）：
-      在 deleteItem 中将被删除项暂存到撤销栈，配合 toast 中的「撤销」按钮恢复。
+    · 多设备同步：
+      当前数据仅存在本地浏览器中。如需多设备同步，可接入后端服务或云存储 API。
     ============================================================
   -->
 </body>
