@@ -305,6 +305,20 @@
       color: var(--danger-color);
     }
 
+    /* 移动端始终显示删除按钮，避免 touch 设备无 hover 导致找不到删除入口 */
+    @media (hover: none) and (pointer: coarse), (max-width: 768px) {
+      .item-delete {
+        opacity: 0.55;
+        transform: scale(1);
+      }
+
+      .item-delete:active {
+        opacity: 1;
+        background: var(--danger-light);
+        color: var(--danger-color);
+      }
+    }
+
     /* =========================================================
        添加物品按钮
        ========================================================= */
