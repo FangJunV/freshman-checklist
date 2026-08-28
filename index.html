@@ -79,6 +79,8 @@
       text-align: center;
       padding: 4px 0;
       margin-bottom: 10px;
+      user-select: none;
+      pointer-events: none;
     }
 
     .progress-area {
@@ -279,7 +281,7 @@
       text-decoration: line-through;
     }
 
-    /* 删除按钮：垃圾桶图标 */
+    /* 删除按钮：垃圾桶图标，默认一直可见 */
     .item-delete {
       width: 30px;
       height: 30px;
@@ -288,8 +290,8 @@
       justify-content: center;
       color: var(--text-light);
       border-radius: 50%;
-      opacity: 0;
-      transform: scale(0.8);
+      opacity: 0.55;
+      transform: scale(1);
       transition: opacity 0.2s, transform 0.2s, background 0.2s, color 0.2s;
       flex-shrink: 0;
     }
@@ -297,26 +299,12 @@
     .item:hover .item-delete,
     .item-delete.visible {
       opacity: 1;
-      transform: scale(1);
     }
 
     .item-delete:active {
+      opacity: 1;
       background: var(--danger-light);
       color: var(--danger-color);
-    }
-
-    /* 移动端始终显示删除按钮，避免 touch 设备无 hover 导致找不到删除入口 */
-    @media (hover: none) and (pointer: coarse), (max-width: 768px) {
-      .item-delete {
-        opacity: 0.55;
-        transform: scale(1);
-      }
-
-      .item-delete:active {
-        opacity: 1;
-        background: var(--danger-light);
-        color: var(--danger-color);
-      }
     }
 
     /* =========================================================
@@ -500,7 +488,7 @@
 <body>
   <!-- 顶部固定区域 -->
   <header class="app-header">
-    <input type="text" class="header-title" id="pageTitle" value="入学准备清单" autocomplete="off" />
+    <h1 class="header-title" id="pageTitle">雅玲别忘录</h1>
     <div class="progress-area">
       <div class="progress-bar-wrap">
         <div class="progress-bar" id="globalProgressBar"></div>
@@ -605,7 +593,7 @@
 
     // 应用状态
     let appState = {
-      title: '入学准备清单',
+      title: '雅玲别忘录',
       categories: []
     };
 
@@ -639,7 +627,7 @@
         appState.categories = buildDefaultState();
       }
 
-      document.getElementById('pageTitle').value = appState.title;
+      document.getElementById('pageTitle').textContent = appState.title;
     }
 
     function buildDefaultState() {
@@ -818,16 +806,6 @@
        ========================================================= */
 
     function bindEvents() {
-      // 标题编辑
-      const titleInput = document.getElementById('pageTitle');
-      titleInput.addEventListener('input', () => {
-        appState.title = titleInput.value.trim() || '入学准备清单';
-        saveData();
-      });
-      titleInput.addEventListener('blur', () => {
-        titleInput.value = appState.title;
-      });
-
       // 分类折叠/展开、物品勾选、添加、删除（事件委托）
       document.getElementById('mainContent').addEventListener('click', handleMainClick);
 
@@ -1009,14 +987,13 @@
     使用说明
     ============================================================
     1. 如何打开：
-       将本文件保存为「入学准备清单.html」，双击即可在手机 Safari、微信、电脑浏览器中打开。
+       将本文件保存为「雅玲别忘录.html」，双击即可在手机 Safari、微信、电脑浏览器中打开。
     2. 如何使用：
        · 点击物品整行即可勾选或取消勾选，标记是否已购买/准备好；
        · 点击分类标题可折叠/展开该分类；
        · 点击每个分类底部的「添加物品」可新增自定义物品；
        · 点击物品右侧的垃圾桶图标可删除该物品（所有物品，包括默认预设，均可删除）；
-       · 删除前会有轻量确认，避免误触；
-       · 顶部大标题可直接点击修改。
+       · 删除前会有轻量确认，避免误触。
     3. 数据存储：
        所有勾选状态、自定义物品、删除记录、标题均保存在浏览器 localStorage 中，
        关闭页面或浏览器后再次打开仍会保留。
