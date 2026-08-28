@@ -137,11 +137,143 @@
       background: var(--danger-light);
     }
 
+    .manage-cat-btn {
+      font-size: 0.8rem;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      border: 1px solid var(--primary-color);
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+      user-select: none;
+    }
+
+    .manage-cat-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+      border-color: transparent;
+    }
+
+    .manage-cat-btn:active {
+      opacity: 0.85;
+    }
+
+    /* =========================================================
+       分类标签栏
+       ========================================================= */
+    .category-tabs-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-bottom: 4px;
+    }
+
+    .category-tabs {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 2px 0;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-tab {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px 8px 14px;
+      font-size: 0.85rem;
+      color: var(--text-light);
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.2s, background 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+
+    .category-tab.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+      border-color: transparent;
+    }
+
+    .category-tab:active {
+      opacity: 0.85;
+    }
+
+    .tab-name {
+      pointer-events: none;
+    }
+
+    .tab-delete {
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 0.9rem;
+      line-height: 1;
+      color: var(--text-light);
+      background: rgba(120, 90, 120, 0.08);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.8);
+      transition: opacity 0.2s, transform 0.2s, background 0.2s, color 0.2s;
+    }
+
+    /* 进入管理分类模式后，标签上的删除图标才显示 */
+    body.category-delete-mode .tab-delete {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .category-tab.active .tab-delete {
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .tab-delete:active {
+      background: var(--danger-light);
+      color: var(--danger-color);
+    }
+
+    .add-category-btn {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      border: 1.5px dashed var(--primary-color);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .add-category-btn:active {
+      background: #ebd8f1;
+      border-color: var(--primary-dark);
+    }
+
     /* =========================================================
        主内容区
        ========================================================= */
     .main-content {
-      padding: calc(140px + var(--safe-top)) 16px calc(40px + var(--safe-bottom));
+      padding: calc(175px + var(--safe-top)) 16px calc(40px + var(--safe-bottom));
       max-width: 720px;
       margin: 0 auto;
     }
@@ -162,13 +294,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 16px 18px;
-      cursor: pointer;
       user-select: none;
-      transition: background 0.2s;
-    }
-
-    .category-header:active {
-      background: rgba(216, 180, 226, 0.12);
     }
 
     .category-title-row {
@@ -451,7 +577,7 @@
        ========================================================= */
     .toast {
       position: fixed;
-      top: calc(100px + var(--safe-top));
+      top: calc(165px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
       background: rgba(74, 74, 74, 0.9);
@@ -504,7 +630,7 @@
        ========================================================= */
     @media (min-width: 768px) {
       .main-content {
-        padding-top: calc(150px + var(--safe-top));
+        padding-top: calc(185px + var(--safe-top));
       }
 
       .header-title {
@@ -537,7 +663,22 @@
       </div>
       <div class="progress-text" id="globalProgressText">0/0</div>
     </div>
+
+    <!-- 分类标签栏 -->
+    <div class="category-tabs-wrap">
+      <div class="category-tabs" id="categoryTabs">
+        <!-- 动态渲染分类标签 -->
+      </div>
+      <button class="add-category-btn" id="addCategoryBtn" type="button" aria-label="新增分类">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+    </div>
+
     <div class="header-actions">
+      <button class="manage-cat-btn" id="manageCatBtn" type="button">管理分类</button>
       <button class="reset-btn" id="resetBtn" type="button">重置清单</button>
     </div>
   </header>
@@ -555,6 +696,18 @@
       <div class="modal-actions">
         <button class="modal-btn modal-btn-cancel" id="modalCancel">取消</button>
         <button class="modal-btn modal-btn-confirm" id="modalConfirm">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加分类弹窗 -->
+  <div class="modal-overlay" id="categoryModal">
+    <div class="modal-content">
+      <div class="modal-title">新增分类</div>
+      <input type="text" class="modal-input" id="categoryInput" placeholder="请输入分类名称，如：考研资料" autocomplete="off" />
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancel" id="categoryCancel">取消</button>
+        <button class="modal-btn modal-btn-confirm" id="categoryConfirm">确定</button>
       </div>
     </div>
   </div>
@@ -643,9 +796,13 @@
     };
 
     let currentAddCategoryId = null;
+    let currentCategoryId = null;
 
     // 删除撤销状态：保存最近删除的物品及其原位置
     let lastDeleted = null;
+
+    // 分类管理模式：开启后分类标签才显示删除按钮
+    let categoryDeleteMode = false;
 
     /* =========================================================
        本地存储读写
@@ -667,12 +824,15 @@
           // 2) 保留用户新增物品；
           // 3) 新增/更新的默认物品自动补充进来。
           appState.categories = mergeCategories(defaultCategories, parsed.categories || []);
+          currentCategoryId = parsed.currentCategoryId || appState.categories[0].id;
         } else {
           appState.categories = buildDefaultState();
+          currentCategoryId = appState.categories[0].id;
         }
       } catch (e) {
         console.warn('读取本地数据失败，使用默认数据', e);
         appState.categories = buildDefaultState();
+        currentCategoryId = appState.categories[0].id;
       }
 
       document.getElementById('pageTitle').textContent = appState.title;
@@ -734,6 +894,7 @@
       try {
         localStorage.setItem(TITLE_KEY, appState.title);
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentCategoryId: currentCategoryId,
           categories: appState.categories.map(cat => ({
             id: cat.id,
             collapsed: cat.collapsed,
@@ -755,7 +916,8 @@
 
     function render() {
       renderHeader();
-      renderCategories();
+      renderCategoryTabs();
+      renderSingleCategory();
     }
 
     function renderHeader() {
@@ -770,49 +932,76 @@
       document.getElementById('globalProgressText').textContent = `${completed}/${total} (${percent}%)`;
     }
 
-    function renderCategories() {
+    function renderCategoryTabs() {
+      const tabsContainer = document.getElementById('categoryTabs');
+      tabsContainer.innerHTML = '';
+
+      // 如果当前分类已不存在，回退到第一个分类
+      const currentCat = appState.categories.find(c => c.id === currentCategoryId);
+      if (!currentCat) {
+        currentCategoryId = appState.categories[0] ? appState.categories[0].id : null;
+      }
+
+      appState.categories.forEach(cat => {
+        const tab = document.createElement('button');
+        tab.className = `category-tab ${cat.id === currentCategoryId ? 'active' : ''}`;
+        tab.type = 'button';
+        tab.dataset.categoryId = cat.id;
+        tab.innerHTML = `
+          <span class="tab-name">${escapeHtml(cat.name)}</span>
+          <span class="tab-delete" role="button" aria-label="删除分类" data-cat-id="${cat.id}">×</span>
+        `;
+        tabsContainer.appendChild(tab);
+      });
+
+      // 滚动到当前选中标签
+      if (currentCategoryId) {
+        const activeTab = tabsContainer.querySelector(`[data-category-id="${currentCategoryId}"]`);
+        if (activeTab) {
+          activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      }
+    }
+
+    function renderSingleCategory() {
       const container = document.getElementById('mainContent');
       container.innerHTML = '';
 
-      appState.categories.forEach(cat => {
-        const card = document.createElement('section');
-        card.className = `category ${cat.collapsed ? 'collapsed' : ''}`;
-        card.dataset.categoryId = cat.id;
+      const cat = appState.categories.find(c => c.id === currentCategoryId);
+      if (!cat) return;
 
-        const completedCount = cat.items.filter(i => i.checked).length;
-        const totalCount = cat.items.length;
+      const completedCount = cat.items.filter(i => i.checked).length;
+      const totalCount = cat.items.length;
 
-        card.innerHTML = `
-          <div class="category-header">
-            <div class="category-title-row">
-              <div class="category-icon">${escapeHtml(cat.icon)}</div>
-              <span class="category-name">${escapeHtml(cat.name)}</span>
-              <span class="category-progress">${completedCount}/${totalCount}</span>
-            </div>
-            <div class="category-toggle">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"></polyline>
-              </svg>
-            </div>
+      const card = document.createElement('section');
+      card.className = 'category';
+      card.dataset.categoryId = cat.id;
+
+      card.innerHTML = `
+        <div class="category-header">
+          <div class="category-title-row">
+            <div class="category-icon">${escapeHtml(cat.icon)}</div>
+            <span class="category-name">${escapeHtml(cat.name)}</span>
+            <span class="category-progress">${completedCount}/${totalCount}</span>
           </div>
-          <div class="category-body">
-            <div class="item-list" id="list-${cat.id}"></div>
-            <button class="add-item-btn" data-cat-id="${cat.id}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-              添加物品
-            </button>
-          </div>
-        `;
+        </div>
+        <div class="category-body">
+          <div class="item-list" id="list-${cat.id}"></div>
+          <button class="add-item-btn" data-cat-id="${cat.id}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            添加物品
+          </button>
+        </div>
+      `;
 
-        container.appendChild(card);
+      container.appendChild(card);
 
-        const list = card.querySelector(`#list-${cat.id}`);
-        cat.items.forEach(item => {
-          list.appendChild(createItemElement(item, cat.id));
-        });
+      const list = card.querySelector(`#list-${cat.id}`);
+      cat.items.forEach(item => {
+        list.appendChild(createItemElement(item, cat.id));
       });
     }
 
@@ -854,10 +1043,32 @@
        ========================================================= */
 
     function bindEvents() {
-      // 分类折叠/展开、物品勾选、添加、删除（事件委托）
+      // 当前分类下的物品勾选、添加、删除（事件委托）
       document.getElementById('mainContent').addEventListener('click', handleMainClick);
 
-      // 弹窗事件
+      // 分类标签切换与删除
+      document.getElementById('categoryTabs').addEventListener('click', e => {
+        const deleteBtn = e.target.closest('.tab-delete');
+        if (deleteBtn) {
+          e.stopPropagation();
+          // 只有在管理分类模式下，× 按钮才生效
+          if (categoryDeleteMode) {
+            deleteCategory(deleteBtn.dataset.catId);
+          }
+          return;
+        }
+
+        const tab = e.target.closest('.category-tab');
+        if (tab) switchCategory(tab.dataset.categoryId);
+      });
+
+      // 管理分类按钮
+      document.getElementById('manageCatBtn').addEventListener('click', toggleCategoryDeleteMode);
+
+      // 新增分类按钮
+      document.getElementById('addCategoryBtn').addEventListener('click', openCategoryModal);
+
+      // 添加物品弹窗事件
       document.getElementById('modalCancel').addEventListener('click', closeModal);
       document.getElementById('modalConfirm').addEventListener('click', confirmAddItem);
       document.getElementById('modalInput').addEventListener('keydown', e => {
@@ -865,6 +1076,16 @@
       });
       document.getElementById('addModal').addEventListener('click', e => {
         if (e.target.id === 'addModal') closeModal();
+      });
+
+      // 添加分类弹窗事件
+      document.getElementById('categoryCancel').addEventListener('click', closeCategoryModal);
+      document.getElementById('categoryConfirm').addEventListener('click', confirmAddCategory);
+      document.getElementById('categoryInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') confirmAddCategory();
+      });
+      document.getElementById('categoryModal').addEventListener('click', e => {
+        if (e.target.id === 'categoryModal') closeCategoryModal();
       });
 
       // 重置按钮
@@ -887,14 +1108,6 @@
         return;
       }
 
-      // 分类标题折叠/展开
-      const header = e.target.closest('.category-header');
-      if (header) {
-        const card = header.closest('.category');
-        toggleCategory(card.dataset.categoryId);
-        return;
-      }
-
       // 物品整行勾选
       const itemEl = e.target.closest('.item');
       if (itemEl) {
@@ -902,12 +1115,70 @@
       }
     }
 
-    function toggleCategory(categoryId) {
+    function switchCategory(categoryId) {
+      // 管理分类模式下，点击标签不切换分类，只用于删除
+      if (categoryDeleteMode) return;
+
+      const cat = appState.categories.find(c => c.id === categoryId);
+      if (!cat || categoryId === currentCategoryId) return;
+      currentCategoryId = categoryId;
+      saveData();
+      renderCategoryTabs();
+      renderSingleCategory();
+    }
+
+    function deleteCategory(categoryId) {
       const cat = appState.categories.find(c => c.id === categoryId);
       if (!cat) return;
-      cat.collapsed = !cat.collapsed;
+
+      // 至少保留一个分类
+      if (appState.categories.length <= 1) {
+        showToast('至少保留一个分类');
+        return;
+      }
+
+      if (!confirm(`确定删除分类「${cat.name}」吗？\n该分类下的所有物品也会被删除。`)) return;
+
+      appState.categories = appState.categories.filter(c => c.id !== categoryId);
+
+      // 如果删除的是当前选中分类，自动切换到第一个分类
+      if (currentCategoryId === categoryId) {
+        currentCategoryId = appState.categories[0].id;
+      }
+
       saveData();
-      renderCategories();
+      renderCategoryTabs();
+      renderSingleCategory();
+      renderHeader();
+      showToast(`已删除「${cat.name}」`);
+
+      // 如果删除后只剩一个分类，自动退出管理分类模式
+      if (appState.categories.length <= 1) {
+        categoryDeleteMode = false;
+        updateCategoryDeleteModeUI();
+      }
+    }
+
+    function toggleCategoryDeleteMode() {
+      if (appState.categories.length <= 1) {
+        showToast('至少保留一个分类，无法删除');
+        return;
+      }
+      categoryDeleteMode = !categoryDeleteMode;
+      updateCategoryDeleteModeUI();
+    }
+
+    function updateCategoryDeleteModeUI() {
+      const btn = document.getElementById('manageCatBtn');
+      if (categoryDeleteMode) {
+        document.body.classList.add('category-delete-mode');
+        btn.textContent = '完成';
+        btn.classList.add('active');
+      } else {
+        document.body.classList.remove('category-delete-mode');
+        btn.textContent = '管理分类';
+        btn.classList.remove('active');
+      }
     }
 
     function toggleItem(categoryId, itemId) {
@@ -956,6 +1227,46 @@
       currentAddCategoryId = null;
     }
 
+    function openCategoryModal() {
+      const input = document.getElementById('categoryInput');
+      input.value = '';
+      document.getElementById('categoryModal').classList.add('show');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').classList.remove('show');
+    }
+
+    function confirmAddCategory() {
+      const input = document.getElementById('categoryInput');
+      const name = input.value.trim();
+      if (!name) return;
+
+      // 分类名称去重（不区分大小写）
+      if (appState.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        showToast('该分类已存在');
+        return;
+      }
+
+      const id = 'cat_' + Date.now();
+      const newCategory = {
+        id: id,
+        name: name,
+        icon: '📝',
+        collapsed: false,
+        items: []
+      };
+
+      appState.categories.push(newCategory);
+      currentCategoryId = id;
+      saveData();
+
+      renderCategoryTabs();
+      renderSingleCategory();
+      closeCategoryModal();
+    }
+
     function confirmAddItem() {
       const input = document.getElementById('modalInput');
       const text = input.value.trim();
@@ -980,7 +1291,8 @@
       cat.items.push(newItem);
       saveData();
 
-      renderCategories();
+      renderSingleCategory();
+      renderHeader();
       closeModal();
     }
 
@@ -1004,7 +1316,7 @@
       cat.items.splice(itemIndex, 1);
       saveData();
 
-      renderCategories();
+      renderSingleCategory();
       renderHeader();
       showToast('已删除', true);
     }
@@ -1019,7 +1331,7 @@
       lastDeleted = null;
       saveData();
 
-      renderCategories();
+      renderSingleCategory();
       renderHeader();
       showToast('已撤销删除');
     }
@@ -1037,9 +1349,11 @@
       // 重新生成默认状态
       lastDeleted = null;
       appState.categories = buildDefaultState();
+      currentCategoryId = appState.categories[0].id;
       saveData();
 
-      renderCategories();
+      renderCategoryTabs();
+      renderSingleCategory();
       renderHeader();
       showToast('清单已重置');
     }
@@ -1095,9 +1409,12 @@
     1. 如何打开：
        将本文件保存为「雅玲别忘录.html」，双击即可在手机 Safari、微信、电脑浏览器中打开。
     2. 如何使用：
+       · 顶部横向标签栏选择分类，点哪个分类下面就显示该分类的物品；
        · 点击物品整行即可勾选或取消勾选，标记是否已购买/准备好；
-       · 点击分类标题可折叠/展开该分类；
-       · 点击每个分类底部的「添加物品」可新增自定义物品；
+       · 点击分类标签栏右侧的「+」按钮可新增自定义分类；
+       · 点击顶部「管理分类」按钮进入管理模式，此时分类标签上会出现小「×」，点击即可删除分类；
+       · 再次点击「完成」退出管理模式（默认分类和自定义分类均可删除，至少保留一个）；
+       · 点击每个分类底部的「添加物品」可新增该分类下的物品；
        · 点击物品右侧的垃圾桶图标可删除该物品（所有物品，包括默认预设，均可删除）；
        · 删除前会有轻量确认，删除后顶部提示条会出现「撤销」按钮，可一键恢复；
        · 点击顶部「重置清单」可将所有进度和自定义物品清空，恢复到初始默认清单。
@@ -1133,7 +1450,8 @@
       图片导出：使用 html2canvas（如允许引入外部库）或将 DOM 绘制到 Canvas。
 
     · 新增分类：
-      直接在上方 defaultCategories 数组末尾追加新的分类对象即可，
+      用户可直接通过顶部「+」按钮在界面新增分类；
+      开发者也直接在上方 defaultCategories 数组末尾追加新的分类对象，
       应用会自动合并旧数据中的勾选状态与自定义物品。
 
     · 多设备同步：
